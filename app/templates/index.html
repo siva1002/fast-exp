@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Chat</title>
+</head>
+
+<body>
+    <h1>WebSocket with FastAPI</h1>
+    <form action="" onsubmit="sendMessage(event)">
+        <input type="text" id="messageText" autocomplete="off" />
+        <button>Send</button>
+    </form>
+    <ul id='messages'>
+    </ul>
+    <script>
+        var ws = new WebSocket(`ws://localhost:8000/communicate`);
+        console.log("Connected")
+        ws.onmessage = function (event) {
+            var messages = document.getElementById('messages')
+            var message = document.createElement('li')
+            var content = document.createTextNode(event.data)
+            message.appendChild(content)
+            messages.appendChild(message)
+        };
+        console.log("Send Mesage")
+        // 1. Define the stillness interval (5 seconds)
+        const STILLNESS_INTERVAL = 5000;
+        let stillnessTimer = null;
+
+        function sendMessage(event) {
+            var input = document.getElementById("messageText")
+            ws.send(input.value)
+            input.value = ''
+            event.preventDefault()
+        }
+        // 3. DEFINE THE HANDLER AS A NAMED FUNCTION
+        function handleMouseMove() {
+            // Clear any existing timer to signal mouse is moving
+            if (stillnessTimer) {
+                clearTimeout(stillnessTimer);
+            }
+
+            // Set a new timer
+            stillnessTimer = setTimeout(() => {
+
+                // --- Action to take when mouse stops moving ---
+
+                console.log(`Mouse stopped moving for ${STILLNESS_INTERVAL / 1000} seconds. Closing connection.`);
+
+                if (ws && ws.readyState === WebSocket.OPEN) {
+                    ws.close();
+                }
+
+                // 4. CRITICAL STEP: Remove the listener after closing the connection
+                document.removeEventListener('mousemove', handleMouseMove);
+                console.log("Mousemove listener has been successfully removed.");
+
+                // Clear the timer variable reference
+                stillnessTimer = null;
+
+            }, STILLNESS_INTERVAL);
+            console.log(stillnessTimer)
+
+        }
+
+        // 5. ATTACH THE LISTENER using the named function
+        // document.addEventListener('mousemove', handleMouseMove);
+    </script>
+</body>
+
+</html>
